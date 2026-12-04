@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Bingo Host</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar no-print">
+  <h1>🎵 Music Bingo <span class="muted">host</span></h1>
+  <nav>
+    <button class="tab active" data-tab="host" data-i18n="nav.host"></button>
+    <button class="tab" data-tab="check" data-i18n="nav.check"></button>
+    <button class="tab" data-tab="cards" data-i18n="nav.cards"></button>
+    <button class="tab" data-tab="setup" data-i18n="nav.setup"></button>
+  </nav>
+  <div id="authStatus" class="muted"></div>
+  <select id="langSelect" aria-label="Language"></select>
+</header>
+
+<main class="no-print">
+  <!-- PLAY -->
+  <section id="tab-host" class="tabpane active">
+    <div class="grid2">
+      <div class="panel">
+        <div class="row between">
+          <h2 id="playlistName"></h2>
+          <span id="progressCount" class="pill">0 / 0</span>
+        </div>
+        <div class="now" id="nowPlaying">
+          <div class="now-art" id="nowArt"></div>
+          <div class="now-text">
+            <div class="now-label"><span data-i18n="host.nowPlaying"></span> <span id="nowNr"></span></div>
+            <div class="now-title" id="nowTitle">—</div>
+            <div class="now-artist" id="nowArtist"></div>
+          </div>
+        </div>
+        <div class="timerbar"><div id="timerFill"></div></div>
+        <div class="controls">
+          <button id="btnNext" class="big primary" data-i18n="host.next"></button>
+          <button id="btnPause" data-i18n="host.pause"></button>
+          <button id="btnResume" data-i18n="host.resume"></button>
+          <button id="btnReplay" data-i18n="host.replay"></button>
+        </div>
+        <div class="row wrap gap">
+          <label><span data-i18n="host.device"></span>
+            <select id="deviceSelect"><option value="" data-i18n="host.chooseDevice"></option></select>
+          </label>
+          <button id="btnDevices" class="small" data-i18n="host.refresh"></button>
+          <label class="check"><input type="checkbox" id="hideTitle"> <span data-i18n="host.hideTitle"></span></label>
+        </div>
+        <div class="row wrap gap">
+          <label><span data-i18n="host.clip"></span>
+            <input type="number" id="clipSeconds" min="0" max="600" step="5" value="30">
+          </label>
+          <label><span data-i18n="host.start"></span>
+            <input type="number" id="startOffset" min="0" max="300" step="5" value="0">
+          </label>
+          <label class="check"><input type="checkbox" id="autoNext"> <span data-i18n="host.autoNext"></span></label>
+        </div>
+        <p id="hostMsg" class="msg"></p>
+      </div>
+
+      <div class="panel">
+        <div class="row between">
+          <h2><span data-i18n="host.played"></span> <span id="playedCount" class="pill">0</span></h2>
+          <div class="row gap">
+            <button id="btnExport" class="small">CSV</button>
+            <button id="btnNewGame" class="small danger" data-i18n="host.newGame"></button>
+          </div>
+        </div>
+        <input type="search" id="playedFilter" data-i18n-ph="host.filter">
+        <ol id="playedList" class="played" reversed></ol>
+      </div>
+    </div>
+    <div class="panel" id="infoPanel">
+      <div class="row between">
+        <h2 data-i18n="info.heading"></h2>
+        <label class="check small"><input type="checkbox" id="showInfo"> <span data-i18n="info.show"></span></label>
+      </div>
+      <div id="infoBody" class="info"><p class="muted small" data-i18n="info.empty"></p></div>
+    </div>
+  </section>
+
+  <!-- CHECK -->
+  <section id="tab-check" class="tabpane">
+    <div class="grid2">
+      <div class="panel">
+        <h2 data-i18n="check.heading"></h2>
+        <div class="row wrap gap">
+          <label><span data-i18n="check.cardNr"></span> <input type="number" id="checkCardNr" min="1" value="1"></label>
+          <label><span data-i18n="check.pattern"></span>
+            <select id="winPattern">
+              <option value="row" data-i18n="check.row"></option>
+              <option value="line" data-i18n="check.line"></option>
+              <option value="tworows" data-i18n="check.tworows"></option>
+              <option value="full" data-i18n="check.full"></option>
+            </select>
+          </label>
+          <button id="btnCheck" class="primary" data-i18n="check.btn"></button>
+        </div>
+        <div id="checkResult" class="result"></div>
+        <div id="checkGrid"></div>
+        <p class="muted small" data-i18n="check.legend"></p>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="check.lookupHeading"></h2>
+        <p class="muted small" data-i18n="check.lookupHelp"></p>
+        <input type="search" id="lookup" data-i18n-ph="check.lookupPh">
+        <ul id="lookupResults" class="lookup"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section id="tab-cards" class="tabpane">
+    <div class="panel">
+      <h2 data-i18n="cards.heading"></h2>
+      <p class="muted small" data-i18n="cards.help"></p>
+      <div class="row wrap gap">
+        <label><span data-i18n="cards.count"></span> <input type="number" id="cardCount" min="1" max="500" value="30"></label>
+        <label><span data-i18n="cards.size"></span>
+          <select id="cardSize">
+            <option value="3">3 × 3</option>
+            <option value="4">4 × 4</option>
+            <option value="5" selected>5 × 5</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="freeCenter" checked> <span data-i18n="cards.free"></span></label>
+        <label><span data-i18n="cards.show"></span>
+          <select id="cardLabel">
+            <option value="both" data-i18n="cards.both"></option>
+            <option value="title" data-i18n="cards.title"></option>
+            <option value="artist" data-i18n="cards.artist"></option>
+          </select>
+        </label>
+        <label><span data-i18n="cards.headingLabel"></span> <input type="text" id="cardHeading" data-i18n-ph="cards.defaultHeading"></label>
+      </div>
+      <div class="row gap">
+        <button id="btnGenerate" class="primary" data-i18n="cards.generate"></button>
+        <button id="btnPrint" data-i18n="cards.print"></button>
+      </div>
+      <p id="cardsMsg" class="msg"></p>
+    </div>
+    <div id="cardsPreview" class="cards-preview"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-setup" class="tabpane">
+    <div class="grid2">
+      <div class="panel">
+        <h2 data-i18n="setup.connect"></h2>
+        <ol class="small">
+          <li data-i18n-html="setup.step1"></li>
+          <li data-i18n-html="setup.step2"></li>
+          <li data-i18n-html="setup.step3"></li>
+          <li data-i18n-html="setup.step4"></li>
+        </ol>
+        <label><span data-i18n="setup.clientId"></span> <input type="text" id="clientId" data-i18n-ph="setup.clientIdPh" autocomplete="off"></label>
+        <div class="row gap">
+          <button id="btnLogin" class="primary" data-i18n="setup.login"></button>
+          <button id="btnLogout" data-i18n="setup.logout"></button>
+        </div>
+        <p class="muted small" data-i18n="setup.premium"></p>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="setup.playlist"></h2>
+        <label><span data-i18n="setup.playlistLabel"></span> <input type="text" id="playlistInput" placeholder="https://open.spotify.com/playlist/…"></label>
+        <div class="row gap">
+          <button id="btnLoadPlaylist" class="primary" data-i18n="setup.load"></button>
+          <button id="btnMyPlaylists" data-i18n="setup.mine"></button>
+        </div>
+        <ul id="myPlaylists" class="lookup"></ul>
+        <p id="setupMsg" class="msg"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="printArea" class="print-only"></div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

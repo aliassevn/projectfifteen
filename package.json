@@ -1,0 +1,43 @@
+{
+  "name": "music-bingo-host",
+  "productName": "Music Bingo Host",
+  "version": "1.0.0",
+  "description": "Host a music bingo with your own Spotify playlist: control playback, log every song played and check bingo cards instantly.",
+  "main": "electron/main.js",
+  "license": "MIT",
+  "author": "aliassevn",
+  "homepage": "https://github.com/aliassevn/projectfifteen",
+  "repository": { "type": "git", "url": "https://github.com/aliassevn/projectfifteen.git" },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "io.github.aliassevn.musicbingohost",
+    "productName": "Music Bingo Host",
+    "artifactName": "Music-Bingo-Host-${version}-${os}-${arch}.${ext}",
+    "files": ["app/**", "electron/**", "package.json"],
+    "directories": { "buildResources": "build", "output": "dist" },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "category": "public.app-category.music",
+      "identity": null
+    },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64", "arm64"] }]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "publish": { "provider": "github", "releaseType": "release" }
+  }
+}
