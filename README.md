@@ -21,7 +21,9 @@ Go to **[Releases](https://github.com/aliassevn/projectfifteen/releases/latest)*
 | System | File |
 | --- | --- |
 | macOS (Intel and Apple Silicon) | `Music-Bingo-Host-x.y.z-mac-universal.dmg` |
-| Windows 10/11 | `Music-Bingo-Host-x.y.z-win-*.exe` |
+| Windows 10/11 (most PCs) | `Music-Bingo-Host-x.y.z-win-x64.exe` |
+| Windows on ARM (e.g. Snapdragon laptops) | `Music-Bingo-Host-x.y.z-win-arm64.exe` |
+| Windows, not sure which | `Music-Bingo-Host-x.y.z-win.exe` (larger, picks the right one itself) |
 
 **macOS:** open the `.dmg` and drag *Music Bingo Host* to *Applications*.
 The app is not signed with an Apple developer certificate, so the first time macOS will block it.
