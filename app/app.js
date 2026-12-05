@@ -291,10 +291,10 @@ function lines(size) {
 }
 function checkCard() {
   const c = state.cards, out = $('checkResult');
-  if (!c) { out.className = 'result nowin'; out.textContent = t('check.noCards'); $('checkGrid').innerHTML = ''; return; }
+  if (!c) { out.className = 'result nowin'; out.textContent = t('check.noCards'); $('checkGrid').innerHTML = ''; renderOverview(); return; }
   const nr = +$('checkCardNr').value;
   const card = c.list.find((x) => x.n === nr);
-  if (!card) { out.className = 'result nowin'; out.textContent = t('check.noSuchCard', { nr, max: c.list.length }); $('checkGrid').innerHTML = ''; return; }
+  if (!card) { out.className = 'result nowin'; out.textContent = t('check.noSuchCard', { nr, max: c.list.length }); $('checkGrid').innerHTML = ''; renderOverview(); return; }
   if (state.claimsCard !== nr) { state.claims = new Set(); state.claimsCard = nr; }
   const played = new Set(state.played.map((p) => p.id));
   const hit = card.cells.map((id) => id === null || played.has(id));
@@ -318,6 +318,40 @@ function checkCard() {
     const x = id === null ? null : c.tracks[id];
     return `<div class="${cls}" data-i="${i}">${id === null ? esc(t('free')) : `${esc(x?.name)}<div class="a">${esc(x?.artists)}</div>`}</div>`;
   }).join('') + '</div>';
+  renderOverview();
+}
+/* How far is a card from a bingo with the given pattern? Returns {missing, need:Set of cell indexes still needed}. */
+function cardProgress(card, size, hit, pattern) {
+  const L = lines(size).map((l) => ({ ...l, miss: l.cells.filter((i) => !hit[i]) }));
+  const rows = L.filter((l) => l.kind === 'row').sort((a, b) => a.miss.length - b.miss.length);
+  let need = [];
+  if (pattern === 'row') need = rows[0].miss;
+  if (pattern === 'line') need = L.reduce((best, l) => (l.miss.length < best.miss.length ? l : best)).miss;
+  if (pattern === 'tworows') need = [...rows[0].miss, ...rows[1].miss];
+  if (pattern === 'full') need = card.cells.map((_, i) => i).filter((i) => !hit[i]);
+  return { missing: need.length, need: new Set(need) };
+}
+function renderOverview() {
+  const c = state.cards, box = $('overview');
+  if (!c) { box.innerHTML = `<p class="muted small">${esc(t('check.noCards'))}</p>`; $('ovSummary').innerHTML = ''; return; }
+  const played = new Set(state.played.map((p) => p.id));
+  const pattern = $('winPattern').value;
+  const rows = c.list.map((card) => {
+    const hit = card.cells.map((id) => id === null || played.has(id));
+    return { card, hit, ...cardProgress(card, c.size, hit, pattern) };
+  });
+  if ($('ovSort').checked) rows.sort((a, b) => a.missing - b.missing || a.card.n - b.card.n);
+  const count = (n) => rows.filter((r) => r.missing === n).length;
+  $('ovSummary').innerHTML = t('ov.summary', { win: `<b>${count(0)}</b>`, one: `<b>${count(1)}</b>`, two: `<b>${count(2)}</b>` });
+  const selected = +$('checkCardNr').value;
+  box.innerHTML = rows.map(({ card, hit, missing, need }) => {
+    const cls = missing === 0 ? 'win' : missing === 1 ? 'near1' : missing === 2 ? 'near2' : '';
+    const badge = missing === 0 ? t('ov.bingo') : t('ov.toGo', { n: missing });
+    return `<div class="mcard ${cls} ${card.n === selected ? 'selected' : ''}" data-n="${card.n}">
+      <div class="mhead"><span>#${card.n}</span><span class="badge">${esc(badge)}</span></div>
+      <div class="mgrid" style="grid-template-columns:repeat(${c.size},1fr)">${card.cells.map((id, i) =>
+        `<i class="${id === null ? 'free' : hit[i] ? 'hit' : need.has(i) ? 'need' : ''}"${id ? ` title="${esc(c.tracks[id]?.name)} – ${esc(c.tracks[id]?.artists)}"` : ''}></i>`).join('')}</div></div>`;
+  }).join('');
 }
 function renderLookup() {
   const q = $('lookup').value.trim().toLowerCase();
@@ -425,8 +459,9 @@ function renderHost() {
     .map(({ p, i }) => `<li><span class="nr">${i + 1}</span><span class="t"><b>${esc(p.name)}</b><span>${esc(p.artists)}</span></span>
       <span class="time">${new Date(p.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}</span>
       <button class="rm" title="${esc(t('host.remove'))}" data-i="${i}">✕</button></li>`).join('');
+  if ($('tab-check').classList.contains('active')) checkCard();
 }
-function renderAll() { renderAuth(); renderHost(); renderCards(); }
+function renderAll() { renderAuth(); renderHost(); renderCards(); renderOverview(); }
 
 function renderLanguage() {
   applyI18n();
@@ -455,7 +490,7 @@ function bind() {
   document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === b));
     document.querySelectorAll('.tabpane').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + b.dataset.tab));
-    if (b.dataset.tab === 'check' && state.cards) checkCard();
+    if (b.dataset.tab === 'check') checkCard();
   }));
   $('clientId').value = load('clientId', '');
   $('btnLogin').onclick = login;
@@ -501,6 +536,12 @@ function bind() {
     const i = +cell.dataset.i; state.claims.has(i) ? state.claims.delete(i) : state.claims.add(i); checkCard();
   };
   $('lookup').oninput = renderLookup;
+  $('ovSort').onchange = renderOverview;
+  $('overview').onclick = (e) => {
+    const m = e.target.closest('.mcard'); if (!m) return;
+    $('checkCardNr').value = m.dataset.n; checkCard();
+    $('checkResult').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
 
   $('btnGenerate').onclick = generateCards;
   $('btnPrint').onclick = () => { if (!state.cards) return msg('cardsMsg', t('cards.needCards'), 'err'); window.print(); };

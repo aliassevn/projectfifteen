@@ -10,6 +10,9 @@ const LANGS = {
 
 const I18N = {
   en: {
+    'ov.heading': 'All cards', 'ov.sort': 'Closest to bingo first',
+    'ov.help': 'Live overview of every card for the winning pattern chosen above. Green = played, yellow border = still needed for the nearest bingo. Hover a square to see the song; click a card to check it.',
+    'ov.bingo': 'BINGO', 'ov.toGo': '{n} to go', 'ov.summary': '{win} bingo · {one} need 1 more · {two} need 2 more',
     'nav.host': 'Play', 'nav.check': 'Check', 'nav.cards': 'Cards', 'nav.setup': 'Settings',
     'auth.connected': '● Connected to Spotify', 'auth.disconnected': '○ Not connected',
 
@@ -93,6 +96,9 @@ const I18N = {
   },
 
   nl: {
+    'ov.heading': 'Alle kaarten', 'ov.sort': 'Dichtst bij bingo eerst',
+    'ov.help': 'Live overzicht van alle kaarten voor het winpatroon hierboven. Groen = gespeeld, gele rand = nog nodig voor de dichtstbijzijnde bingo. Wijs een vakje aan voor het nummer; klik een kaart om hem te controleren.',
+    'ov.bingo': 'BINGO', 'ov.toGo': 'nog {n}', 'ov.summary': '{win} bingo · {one} hebben er nog 1 nodig · {two} nog 2',
     'nav.host': 'Spelen', 'nav.check': 'Controleren', 'nav.cards': 'Kaarten', 'nav.setup': 'Instellingen',
     'auth.connected': '● Verbonden met Spotify', 'auth.disconnected': '○ Niet verbonden',
 
@@ -176,6 +182,9 @@ const I18N = {
   },
 
   de: {
+    'ov.heading': 'Alle Karten', 'ov.sort': 'Am nächsten an Bingo zuerst',
+    'ov.help': 'Live-Übersicht aller Karten für das oben gewählte Gewinnmuster. Grün = gespielt, gelber Rand = fehlt noch zum nächsten Bingo. Zeige auf ein Feld für den Song; klicke eine Karte an, um sie zu prüfen.',
+    'ov.bingo': 'BINGO', 'ov.toGo': 'noch {n}', 'ov.summary': '{win} Bingo · {one} fehlt noch 1 · {two} fehlen noch 2',
     'nav.host': 'Spielen', 'nav.check': 'Prüfen', 'nav.cards': 'Karten', 'nav.setup': 'Einstellungen',
     'auth.connected': '● Mit Spotify verbunden', 'auth.disconnected': '○ Nicht verbunden',
 
@@ -259,6 +268,9 @@ const I18N = {
   },
 
   es: {
+    'ov.heading': 'Todos los cartones', 'ov.sort': 'Más cerca del bingo primero',
+    'ov.help': 'Vista en directo de todos los cartones para el patrón ganador elegido arriba. Verde = ha sonado, borde amarillo = falta para el bingo más cercano. Pasa el ratón por una casilla para ver la canción; haz clic en un cartón para comprobarlo.',
+    'ov.bingo': '¡BINGO!', 'ov.toGo': 'faltan {n}', 'ov.summary': '{win} bingo · {one} a falta de 1 · {two} a falta de 2',
     'nav.host': 'Jugar', 'nav.check': 'Comprobar', 'nav.cards': 'Cartones', 'nav.setup': 'Ajustes',
     'auth.connected': '● Conectado a Spotify', 'auth.disconnected': '○ No conectado',
 

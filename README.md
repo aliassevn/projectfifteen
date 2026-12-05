@@ -6,6 +6,7 @@ Host a music bingo night with **your own Spotify playlist**, all from one screen
 - 📝 **Every song played is logged** automatically, with number and time
 - 🃏 **Generate numbered bingo cards** (3×3, 4×4 or 5×5) and print them or save them as PDF
 - ✅ **Check a "Bingo!" instantly**: type the card number and see right away whether it is valid
+- 👀 **See who is close**: a live overview of all cards shows which ones need just 1 or 2 more songs
 - 📖 **Background info** on every song (album, year, genres, Wikipedia summary) to tell the room about
 - 🌍 Available in **English, Nederlands, Deutsch and Español**
 
@@ -70,6 +71,8 @@ Your Client ID, login and game data are stored only on your own computer.
 3. **Bingo!** – go to the **Check tab**, type the card number and choose the winning pattern
    (one row, any line, two rows, or full card). Played squares turn green.
    Click the squares the player crossed off to spot mistakes (red border = not played yet).
+   Below the checker, **All cards** shows every card in miniature with its live status
+   (BINGO, 1 to go, 2 to go …), sorted closest-to-bingo first, so you can see who is about to win.
 4. **New game** clears the played list but keeps your cards, so you can play several rounds with the same cards.
 
 The played list can be exported as CSV, and everything survives a restart or a crash.
