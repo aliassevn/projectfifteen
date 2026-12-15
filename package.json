@@ -1,7 +1,7 @@
 {
   "name": "music-bingo-host",
   "productName": "Music Bingo Host",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Host a music bingo with your own Spotify playlist: control playback, log every song played and check bingo cards instantly.",
   "main": "electron/main.js",
   "license": "MIT",
