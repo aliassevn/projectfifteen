@@ -145,6 +145,7 @@ async function loadPlaylist(id) {
     }
     state.playlist = { id: meta.id, name: meta.name, tracks };
     save('playlist', state.playlist);
+    autoMatch();
     msg('setupMsg', t('pl.loaded', { name: meta.name, n: tracks.length }), 'ok');
     renderAll();
   } catch (e) { msg('setupMsg', t('pl.failed', { e: e.message }), 'err'); }
@@ -296,8 +297,8 @@ function checkCard() {
   const card = c.list.find((x) => x.n === nr);
   if (!card) { out.className = 'result nowin'; out.textContent = t('check.noSuchCard', { nr, max: c.list.length }); $('checkGrid').innerHTML = ''; renderOverview(); return; }
   if (state.claimsCard !== nr) { state.claims = new Set(); state.claimsCard = nr; }
-  const played = new Set(state.played.map((p) => p.id));
-  const hit = card.cells.map((id) => id === null || played.has(id));
+  const played = playedIds();
+  const hit = card.cells.map((id) => isHit(id, played));
   const pattern = $('winPattern').value;
   const done = lines(c.size).filter((l) => l.cells.every((i) => hit[i]));
   const rows = done.filter((l) => l.kind === 'row');
@@ -320,6 +321,118 @@ function checkCard() {
   }).join('') + '</div>';
   renderOverview();
 }
+function playedIds() { return new Set(state.played.map((p) => p.id)); }
+/* A card square counts as played if its song (or, for imported cards, the playlist song it is linked to) was played. */
+function isHit(id, played) {
+  if (id === null) return true;
+  if (played.has(id)) return true;
+  const linked = state.cards?.tracks?.[id]?.trackId;
+  return !!linked && played.has(linked);
+}
+function computeStandings() {
+  const c = state.cards; if (!c) return [];
+  const played = playedIds(), pattern = $('winPattern').value;
+  return c.list.map((card) => {
+    const hit = card.cells.map((id) => isHit(id, played));
+    return { card, hit, ...cardProgress(card, c.size, hit, pattern) };
+  });
+}
+function renderStandings() {
+  const box = $('hostStandings');
+  const rows = computeStandings();
+  if (!rows.length) { box.innerHTML = ''; return; }
+  const nums = (n) => rows.filter((r) => r.missing === n).map((r) => '#' + r.card.n);
+  const count = (n) => nums(n).length;
+  const parts = [`${esc(t('st.title'))} ${t('ov.summary', { win: `<b>${count(0)}</b>`, one: `<b>${count(1)}</b>`, two: `<b>${count(2)}</b>` })}`];
+  if (count(0)) parts.push(`<b>${esc(t('st.bingo', { list: nums(0).join(', ') }))}</b>`);
+  if (count(1)) parts.push(`<span class="near">${esc(t('st.near1', { list: nums(1).join(', ') }))}</span>`);
+  box.innerHTML = parts.join('<br>');
+  box.title = t('st.open');
+}
+
+/* ---------------- Imported cards ---------------- */
+function normTitle(s) {
+  return cleanTitle(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function artistWords(s) {
+  return new Set(normTitle(s).split(' ').filter((w) => w.length > 2 && !['the', 'and', 'feat'].includes(w)));
+}
+/* Link every imported card song to a song in the loaded playlist (by title, then artist). Manual links are kept. */
+function autoMatch() {
+  const c = state.cards, pl = state.playlist;
+  if (!c?.imported || !pl) return;
+  const byTitle = pl.tracks.map((x) => ({ x, nt: normTitle(x.name), aw: artistWords(x.artists) }));
+  for (const song of Object.values(c.tracks)) {
+    if (song.manual) continue;
+    const nt = normTitle(song.name), aw = artistWords(song.artists);
+    const artistOk = (cand) => [...aw].some((w) => cand.aw.has(w));
+    const exact = byTitle.filter((cand) => cand.nt === nt);
+    const loose = byTitle.filter((cand) => nt.length >= 5 && cand.nt.length >= 5 && (cand.nt.startsWith(nt) || nt.startsWith(cand.nt)));
+    const pick = exact.find(artistOk) || loose.find(artistOk) || exact[0] || null;
+    song.trackId = pick ? pick.x.id : null;
+  }
+  save('cards', state.cards);
+}
+function importCards(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error(t('cards.badFile')); }
+  if (data?.format !== 'music-bingo-cards' || !Array.isArray(data.cards) || !data.cards.length) throw new Error(t('cards.badFile'));
+  const size = +data.size || Math.round(Math.sqrt(data.cards[0].cells.length));
+  const tracks = {}, keyToId = new Map();
+  const list = data.cards.map((card, i) => ({
+    n: +card.n || i + 1,
+    cells: card.cells.map((cell) => {
+      if (!cell) return null;
+      const key = normTitle(cell.title) + '|' + normTitle(cell.artist);
+      if (!keyToId.has(key)) {
+        const id = 'imp:' + keyToId.size;
+        keyToId.set(key, id);
+        tracks[id] = { name: cell.title, artists: cell.artist || '', trackId: cell.spotifyId || null, manual: !!cell.spotifyId };
+      }
+      return keyToId.get(key);
+    }),
+  }));
+  state.cards = { size, free: list[0].cells.includes(null), label: 'both', heading: data.name || '', imported: true, list, tracks };
+  autoMatch();
+  save('cards', state.cards);
+  return { count: list.length, name: data.name || '' };
+}
+function exportCards() {
+  const c = state.cards; if (!c) return msg('cardsMsg', t('cards.needCards'), 'err');
+  const cell = (id) => {
+    if (id === null) return null;
+    const x = c.tracks[id] || {};
+    const spotifyId = c.imported ? x.trackId : id;
+    return { title: x.name, artist: x.artists, ...(spotifyId ? { spotifyId } : {}) };
+  };
+  const data = { format: 'music-bingo-cards', version: 1, name: c.heading || t('cards.defaultHeading'), size: c.size, free: !!c.free,
+    cards: c.list.map((card) => ({ n: card.n, cells: card.cells.map(cell) })) };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+  a.download = (data.name || 'bingo-cards').replace(/[^\w\- ]+/g, '') + '.json'; a.click();
+}
+function renderMatch() {
+  const c = state.cards, panel = $('matchPanel');
+  panel.hidden = !c?.imported;
+  if (!c?.imported) return;
+  const pl = state.playlist;
+  const songs = Object.entries(c.tracks).sort((a, b) => a[1].name.localeCompare(b[1].name));
+  const linked = songs.filter(([, x]) => x.trackId && pl?.tracks.some((tr) => tr.id === x.trackId)).length;
+  $('matchSummary').innerHTML = pl ? esc(t('match.summary', { ok: linked, total: songs.length })) : `<span class="no">${esc(t('match.needPlaylist'))}</span>`;
+  const options = (pl?.tracks || []).slice().sort((a, b) => a.name.localeCompare(b.name))
+    .map((tr) => `<option value="${esc(tr.id)}">${esc(tr.name)} — ${esc(tr.artists)}</option>`).join('');
+  const played = playedIds();
+  $('matchTable').innerHTML = songs.map(([id, x]) => {
+    const ok = x.trackId && pl?.tracks.some((tr) => tr.id === x.trackId);
+    const status = isHit(id, played) ? `<span class="yes">✓ ${esc(t('match.played'))}</span>`
+      : ok ? '' : `<button class="small" data-mark="${esc(id)}">${esc(t('match.markPlayed'))}</button>`;
+    return `<tr class="${ok ? '' : 'unlinked'}"><td>${esc(x.name)}<div class="a">${esc(x.artists)}</div></td>
+      <td><select data-link="${esc(id)}"><option value="">${esc(t('match.none'))}</option>${options}</select></td><td>${status}</td></tr>`;
+  }).join('');
+  $('matchTable').querySelectorAll('select[data-link]').forEach((sel) => { sel.value = c.tracks[sel.dataset.link].trackId || ''; });
+}
+
 /* How far is a card from a bingo with the given pattern? Returns {missing, need:Set of cell indexes still needed}. */
 function cardProgress(card, size, hit, pattern) {
   const L = lines(size).map((l) => ({ ...l, miss: l.cells.filter((i) => !hit[i]) }));
@@ -334,12 +447,7 @@ function cardProgress(card, size, hit, pattern) {
 function renderOverview() {
   const c = state.cards, box = $('overview');
   if (!c) { box.innerHTML = `<p class="muted small">${esc(t('check.noCards'))}</p>`; $('ovSummary').innerHTML = ''; return; }
-  const played = new Set(state.played.map((p) => p.id));
-  const pattern = $('winPattern').value;
-  const rows = c.list.map((card) => {
-    const hit = card.cells.map((id) => id === null || played.has(id));
-    return { card, hit, ...cardProgress(card, c.size, hit, pattern) };
-  });
+  const rows = computeStandings();
   if ($('ovSort').checked) rows.sort((a, b) => a.missing - b.missing || a.card.n - b.card.n);
   const count = (n) => rows.filter((r) => r.missing === n).length;
   $('ovSummary').innerHTML = t('ov.summary', { win: `<b>${count(0)}</b>`, one: `<b>${count(1)}</b>`, two: `<b>${count(2)}</b>` });
@@ -460,8 +568,10 @@ function renderHost() {
       <span class="time">${new Date(p.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}</span>
       <button class="rm" title="${esc(t('host.remove'))}" data-i="${i}">✕</button></li>`).join('');
   if ($('tab-check').classList.contains('active')) checkCard();
+  if ($('tab-cards').classList.contains('active')) renderMatch();
+  renderStandings();
 }
-function renderAll() { renderAuth(); renderHost(); renderCards(); renderOverview(); }
+function renderAll() { renderAuth(); renderHost(); renderCards(); renderOverview(); renderMatch(); }
 
 function renderLanguage() {
   applyI18n();
@@ -491,6 +601,7 @@ function bind() {
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === b));
     document.querySelectorAll('.tabpane').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + b.dataset.tab));
     if (b.dataset.tab === 'check') checkCard();
+    if (b.dataset.tab === 'cards') renderMatch();
   }));
   $('clientId').value = load('clientId', '');
   $('btnLogin').onclick = login;
@@ -530,7 +641,8 @@ function bind() {
 
   $('btnCheck').onclick = checkCard;
   $('checkCardNr').onkeydown = (e) => { if (e.key === 'Enter') checkCard(); };
-  $('winPattern').onchange = checkCard;
+  $('winPattern').onchange = () => { save('pattern', $('winPattern').value); checkCard(); renderStandings(); };
+  $('winPattern').value = load('pattern', 'row');
   $('checkGrid').onclick = (e) => {
     const cell = e.target.closest('.bcell'); if (!cell) return;
     const i = +cell.dataset.i; state.claims.has(i) ? state.claims.delete(i) : state.claims.add(i); checkCard();
@@ -544,6 +656,30 @@ function bind() {
   };
 
   $('btnGenerate').onclick = generateCards;
+  $('btnImport').onclick = () => { if (!state.cards || confirm(t('cards.replace'))) $('importFile').click(); };
+  $('importFile').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const r = importCards(await f.text());
+      $('cardSize').value = state.cards.size; $('cardHeading').value = state.cards.heading; $('cardCount').value = state.cards.list.length;
+      msg('cardsMsg', t('cards.imported', { count: r.count, name: r.name }), 'ok');
+      renderAll();
+    } catch (err) { msg('cardsMsg', t('cards.importFailed', { e: err.message }), 'err'); }
+  };
+  $('btnExportCards').onclick = exportCards;
+  $('matchTable').onchange = (e) => {
+    const sel = e.target.closest('select[data-link]'); if (!sel) return;
+    const song = state.cards.tracks[sel.dataset.link];
+    song.trackId = sel.value || null; song.manual = true;
+    save('cards', state.cards); renderAll();
+  };
+  $('matchTable').onclick = (e) => {
+    const b = e.target.closest('button[data-mark]'); if (!b) return;
+    const song = state.cards.tracks[b.dataset.mark];
+    state.played.push({ id: b.dataset.mark, name: song.name, artists: song.artists, at: Date.now() });
+    save('played', state.played); renderAll();
+  };
+  $('hostStandings').onclick = () => document.querySelector('.tab[data-tab="check"]').click();
   $('btnPrint').onclick = () => { if (!state.cards) return msg('cardsMsg', t('cards.needCards'), 'err'); window.print(); };
   if (state.cards) {
     $('cardSize').value = state.cards.size; $('freeCenter').checked = state.cards.free || state.cards.size !== 5;

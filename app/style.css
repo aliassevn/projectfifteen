@@ -127,6 +127,19 @@ button.big { font-size: 18px; padding: 12px 26px; }
 .mgrid i.hit { background: var(--accent); }
 .mgrid i.free { background: #14532d; }
 .mgrid i.need { box-shadow: inset 0 0 0 2px #e5b93a; }
+/* Imported cards: song ↔ playlist links */
+.match { width: 100%; border-collapse: collapse; font-size: 14px; }
+.match td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.match td:first-child { width: 40%; }
+.match td .a { color: var(--muted); font-size: 12px; }
+.match tr.unlinked td:first-child { color: #e5b93a; }
+.match select { width: 100%; max-width: 420px; }
+.match .yes { color: var(--accent); white-space: nowrap; font-size: 12px; }
+/* Standings on the Play tab */
+.standings { margin-top: 12px; padding: 10px 12px; background: var(--panel2); border-radius: 8px; font-size: 14px; cursor: pointer; }
+.standings:empty { display: none; }
+.standings b { color: var(--accent); }
+.standings .near { color: #e5b93a; }
 .cards-preview { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 .cards-preview .pcard { background: #fff; color: #000; border-radius: 8px; padding: 10px; }
 
