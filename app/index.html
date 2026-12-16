@@ -60,7 +60,6 @@
           <label class="check"><input type="checkbox" id="autoNext"> <span data-i18n="host.autoNext"></span></label>
         </div>
         <p id="hostMsg" class="msg"></p>
-        <div id="hostStandings" class="standings" title=""></div>
       </div>
 
       <div class="panel">
@@ -150,17 +149,8 @@
       <div class="row gap">
         <button id="btnGenerate" class="primary" data-i18n="cards.generate"></button>
         <button id="btnPrint" data-i18n="cards.print"></button>
-        <button id="btnImport" data-i18n="cards.import"></button>
-        <button id="btnExportCards" data-i18n="cards.exportCards"></button>
-        <input type="file" id="importFile" accept=".json,application/json" hidden>
       </div>
       <p id="cardsMsg" class="msg"></p>
-    </div>
-    <div class="panel" id="matchPanel" hidden>
-      <h2 data-i18n="match.heading"></h2>
-      <p class="muted small" data-i18n="match.help"></p>
-      <p id="matchSummary" class="ov-summary"></p>
-      <table id="matchTable" class="match"></table>
     </div>
     <div id="cardsPreview" class="cards-preview"></div>
   </section>

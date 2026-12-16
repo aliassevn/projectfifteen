@@ -10,15 +10,6 @@ const LANGS = {
 
 const I18N = {
   en: {
-    'cards.import': '⬆ Import cards', 'cards.exportCards': '⬇ Export cards',
-    'cards.imported': '{count} cards imported ("{name}").', 'cards.importFailed': 'Import failed: {e}',
-    'cards.badFile': 'This is not a card file (.json) from Music Bingo Host.',
-    'match.heading': 'Songs on the cards',
-    'match.help': 'Imported cards contain titles, not Spotify songs. Each title is linked to a song in your playlist, so its square is marked automatically when that song plays. Check the links and fix any that are wrong. Songs you play outside the app can be marked by hand.',
-    'match.summary': '{ok} of {total} songs are linked to the playlist.', 'match.none': '— not linked —',
-    'match.needPlaylist': 'Load the playlist (Settings) to link the songs automatically.',
-    'match.markPlayed': 'Mark played', 'match.played': 'played',
-    'st.title': 'Standings:', 'st.bingo': 'BINGO: {list}', 'st.near1': '1 to go: {list}', 'st.open': 'Open the Check tab',
     'ov.heading': 'All cards', 'ov.sort': 'Closest to bingo first',
     'ov.help': 'Live overview of every card for the winning pattern chosen above. Green = played, yellow border = still needed for the nearest bingo. Hover a square to see the song; click a card to check it.',
     'ov.bingo': 'BINGO', 'ov.toGo': '{n} to go', 'ov.summary': '{win} bingo · {one} need 1 more · {two} need 2 more',
@@ -105,15 +96,6 @@ const I18N = {
   },
 
   nl: {
-    'cards.import': '⬆ Kaarten importeren', 'cards.exportCards': '⬇ Kaarten exporteren',
-    'cards.imported': '{count} kaarten geïmporteerd ("{name}").', 'cards.importFailed': 'Importeren mislukt: {e}',
-    'cards.badFile': 'Dit is geen kaartenbestand (.json) van Music Bingo Host.',
-    'match.heading': 'Nummers op de kaarten',
-    'match.help': 'Geïmporteerde kaarten bevatten titels, geen Spotify-nummers. Elke titel wordt gekoppeld aan een nummer uit je playlist, zodat het vakje vanzelf wordt afgestreept als dat nummer speelt. Controleer de koppelingen en pas foute aan. Nummers die je buiten de app afspeelt, kun je met de hand afstrepen.',
-    'match.summary': '{ok} van de {total} nummers zijn gekoppeld aan de playlist.', 'match.none': '— niet gekoppeld —',
-    'match.needPlaylist': 'Laad de playlist (Instellingen) om de nummers automatisch te koppelen.',
-    'match.markPlayed': 'Markeer gespeeld', 'match.played': 'gespeeld',
-    'st.title': 'Tussenstand:', 'st.bingo': 'BINGO: {list}', 'st.near1': 'Nog 1 nodig: {list}', 'st.open': 'Open het tabblad Controleren',
     'ov.heading': 'Alle kaarten', 'ov.sort': 'Dichtst bij bingo eerst',
     'ov.help': 'Live overzicht van alle kaarten voor het winpatroon hierboven. Groen = gespeeld, gele rand = nog nodig voor de dichtstbijzijnde bingo. Wijs een vakje aan voor het nummer; klik een kaart om hem te controleren.',
     'ov.bingo': 'BINGO', 'ov.toGo': 'nog {n}', 'ov.summary': '{win} bingo · {one} hebben er nog 1 nodig · {two} nog 2',
@@ -200,15 +182,6 @@ const I18N = {
   },
 
   de: {
-    'cards.import': '⬆ Karten importieren', 'cards.exportCards': '⬇ Karten exportieren',
-    'cards.imported': '{count} Karten importiert („{name}“).', 'cards.importFailed': 'Import fehlgeschlagen: {e}',
-    'cards.badFile': 'Das ist keine Kartendatei (.json) von Music Bingo Host.',
-    'match.heading': 'Songs auf den Karten',
-    'match.help': 'Importierte Karten enthalten Titel, keine Spotify-Songs. Jeder Titel wird mit einem Song aus deiner Playlist verknüpft, damit das Feld automatisch markiert wird, wenn der Song läuft. Prüfe die Verknüpfungen und korrigiere falsche. Songs, die du außerhalb der App spielst, kannst du von Hand markieren.',
-    'match.summary': '{ok} von {total} Songs sind mit der Playlist verknüpft.', 'match.none': '— nicht verknüpft —',
-    'match.needPlaylist': 'Lade die Playlist (Einstellungen), um die Songs automatisch zu verknüpfen.',
-    'match.markPlayed': 'Als gespielt markieren', 'match.played': 'gespielt',
-    'st.title': 'Zwischenstand:', 'st.bingo': 'BINGO: {list}', 'st.near1': 'Noch 1 nötig: {list}', 'st.open': 'Reiter Prüfen öffnen',
     'ov.heading': 'Alle Karten', 'ov.sort': 'Am nächsten an Bingo zuerst',
     'ov.help': 'Live-Übersicht aller Karten für das oben gewählte Gewinnmuster. Grün = gespielt, gelber Rand = fehlt noch zum nächsten Bingo. Zeige auf ein Feld für den Song; klicke eine Karte an, um sie zu prüfen.',
     'ov.bingo': 'BINGO', 'ov.toGo': 'noch {n}', 'ov.summary': '{win} Bingo · {one} fehlt noch 1 · {two} fehlen noch 2',
@@ -295,15 +268,6 @@ const I18N = {
   },
 
   es: {
-    'cards.import': '⬆ Importar cartones', 'cards.exportCards': '⬇ Exportar cartones',
-    'cards.imported': '{count} cartones importados («{name}»).', 'cards.importFailed': 'Error al importar: {e}',
-    'cards.badFile': 'Este no es un archivo de cartones (.json) de Music Bingo Host.',
-    'match.heading': 'Canciones de los cartones',
-    'match.help': 'Los cartones importados contienen títulos, no canciones de Spotify. Cada título se vincula a una canción de tu playlist, para que la casilla se marque sola cuando suene. Revisa los vínculos y corrige los que estén mal. Las canciones que pongas fuera de la app se pueden marcar a mano.',
-    'match.summary': '{ok} de {total} canciones están vinculadas a la playlist.', 'match.none': '— sin vincular —',
-    'match.needPlaylist': 'Carga la playlist (Ajustes) para vincular las canciones automáticamente.',
-    'match.markPlayed': 'Marcar como sonada', 'match.played': 'sonada',
-    'st.title': 'Clasificación:', 'st.bingo': 'BINGO: {list}', 'st.near1': 'Falta 1: {list}', 'st.open': 'Abrir la pestaña Comprobar',
     'ov.heading': 'Todos los cartones', 'ov.sort': 'Más cerca del bingo primero',
     'ov.help': 'Vista en directo de todos los cartones para el patrón ganador elegido arriba. Verde = ha sonado, borde amarillo = falta para el bingo más cercano. Pasa el ratón por una casilla para ver la canción; haz clic en un cartón para comprobarlo.',
     'ov.bingo': '¡BINGO!', 'ov.toGo': 'faltan {n}', 'ov.summary': '{win} bingo · {one} a falta de 1 · {two} a falta de 2',

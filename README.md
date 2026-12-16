@@ -77,33 +77,6 @@ Your Client ID, login and game data are stored only on your own computer.
 
 The played list can be exported as CSV, and everything survives a restart or a crash.
 
-## Using your own (already printed) cards
-
-Made your cards somewhere else? Put them in a card file and click **Cards → Import cards**.
-The app links every title on the cards to a song in your playlist, so squares are marked automatically
-when a song plays, and the live standings work as usual. Under **Songs on the cards** you can check
-and correct each link, or mark a song as played by hand.
-
-A card file is plain JSON (`Export cards` creates one from any set of cards):
-
-```json
-{
-  "format": "music-bingo-cards",
-  "version": 1,
-  "name": "Christmas bingo",
-  "size": 5,
-  "cards": [
-    { "n": 1, "cells": [
-      { "title": "Last Christmas", "artist": "Wham!" },
-      null,
-      { "title": "Jingle Bell Rock", "artist": "Bobby Helms" }
-    ] }
-  ]
-}
-```
-
-Cells go row by row, left to right; `null` is a free square. A cell may also carry `"spotifyId"` to link it to an exact Spotify track.
-
 ## Run without installing
 
 You need [Python 3](https://www.python.org/downloads/) (preinstalled on macOS).
@@ -189,7 +162,7 @@ Close it and start the app again. Port 8888 is fixed because it is part of the R
 Turn on **Hide title** on the Play tab. The current title, artwork, background info and newest entry in the played list are blurred.
 
 ### Can I use cards that were not made with this app?
-Yes. Import them as a card file (see [Using your own cards](#using-your-own-already-printed-cards)) to get automatic checking and live standings. Or, without importing, use **Look up a song** on the Check tab to see whether and when a song was played.
+Yes. On the **Check tab**, use **Look up a song** to see whether and when a song was played.
 
 ### Can I play several rounds with the same cards?
 Yes. Click **New game** to clear the played list; the cards are kept until you generate new ones.
