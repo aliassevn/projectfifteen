@@ -10,6 +10,12 @@ const LANGS = {
 
 const I18N = {
   en: {
+    'host.seek': 'Drag to jump to another point in the song', 'host.back10': 'Back 10 seconds', 'host.fwd10': 'Forward 10 seconds',
+    'host.karaoke': '🎤 Karaoke screen',
+    'kar.title': 'Karaoke', 'kar.waiting': 'Waiting for music…', 'kar.searching': 'Looking up the lyrics…',
+    'kar.none': 'No lyrics found for this song', 'kar.instrumental': '♪ Instrumental ♪', 'kar.plain': 'These lyrics are not synced to the music',
+    'kar.help': 'F = full screen · T = show/hide title · + / − = lyrics earlier / later', 'kar.offset': 'Lyrics offset: {s} s',
+    'kar.source': 'Lyrics: LRCLIB', 'kar.popupBlocked': 'The karaoke window was blocked. Allow pop-ups for this page and try again.',
     'ov.heading': 'All cards', 'ov.sort': 'Closest to bingo first',
     'ov.help': 'Live overview of every card for the winning pattern chosen above. Green = played, yellow border = still needed for the nearest bingo. Hover a square to see the song; click a card to check it.',
     'ov.bingo': 'BINGO', 'ov.toGo': '{n} to go', 'ov.summary': '{win} bingo · {one} need 1 more · {two} need 2 more',
@@ -96,6 +102,12 @@ const I18N = {
   },
 
   nl: {
+    'host.seek': 'Sleep om naar een ander punt in het nummer te gaan', 'host.back10': '10 seconden terug', 'host.fwd10': '10 seconden vooruit',
+    'host.karaoke': '🎤 Karaokescherm',
+    'kar.title': 'Karaoke', 'kar.waiting': 'Wachten op muziek…', 'kar.searching': 'Songtekst opzoeken…',
+    'kar.none': 'Geen songtekst gevonden voor dit nummer', 'kar.instrumental': '♪ Instrumentaal ♪', 'kar.plain': 'Deze tekst loopt niet synchroon met de muziek',
+    'kar.help': 'F = volledig scherm · T = titel tonen/verbergen · + / − = tekst eerder / later', 'kar.offset': 'Tekstverschuiving: {s} s',
+    'kar.source': 'Songteksten: LRCLIB', 'kar.popupBlocked': 'Het karaokevenster werd geblokkeerd. Sta pop-ups toe voor deze pagina en probeer opnieuw.',
     'ov.heading': 'Alle kaarten', 'ov.sort': 'Dichtst bij bingo eerst',
     'ov.help': 'Live overzicht van alle kaarten voor het winpatroon hierboven. Groen = gespeeld, gele rand = nog nodig voor de dichtstbijzijnde bingo. Wijs een vakje aan voor het nummer; klik een kaart om hem te controleren.',
     'ov.bingo': 'BINGO', 'ov.toGo': 'nog {n}', 'ov.summary': '{win} bingo · {one} hebben er nog 1 nodig · {two} nog 2',
@@ -182,6 +194,12 @@ const I18N = {
   },
 
   de: {
+    'host.seek': 'Ziehen, um im Song zu springen', 'host.back10': '10 Sekunden zurück', 'host.fwd10': '10 Sekunden vor',
+    'host.karaoke': '🎤 Karaoke-Bildschirm',
+    'kar.title': 'Karaoke', 'kar.waiting': 'Warte auf Musik…', 'kar.searching': 'Songtext wird gesucht…',
+    'kar.none': 'Kein Songtext für diesen Song gefunden', 'kar.instrumental': '♪ Instrumental ♪', 'kar.plain': 'Dieser Text ist nicht mit der Musik synchronisiert',
+    'kar.help': 'F = Vollbild · T = Titel zeigen/verbergen · + / − = Text früher / später', 'kar.offset': 'Textversatz: {s} s',
+    'kar.source': 'Songtexte: LRCLIB', 'kar.popupBlocked': 'Das Karaoke-Fenster wurde blockiert. Erlaube Pop-ups für diese Seite und versuche es erneut.',
     'ov.heading': 'Alle Karten', 'ov.sort': 'Am nächsten an Bingo zuerst',
     'ov.help': 'Live-Übersicht aller Karten für das oben gewählte Gewinnmuster. Grün = gespielt, gelber Rand = fehlt noch zum nächsten Bingo. Zeige auf ein Feld für den Song; klicke eine Karte an, um sie zu prüfen.',
     'ov.bingo': 'BINGO', 'ov.toGo': 'noch {n}', 'ov.summary': '{win} Bingo · {one} fehlt noch 1 · {two} fehlen noch 2',
@@ -268,6 +286,12 @@ const I18N = {
   },
 
   es: {
+    'host.seek': 'Arrastra para saltar a otro punto de la canción', 'host.back10': 'Atrás 10 segundos', 'host.fwd10': 'Adelante 10 segundos',
+    'host.karaoke': '🎤 Pantalla de karaoke',
+    'kar.title': 'Karaoke', 'kar.waiting': 'Esperando música…', 'kar.searching': 'Buscando la letra…',
+    'kar.none': 'No se encontró la letra de esta canción', 'kar.instrumental': '♪ Instrumental ♪', 'kar.plain': 'Esta letra no está sincronizada con la música',
+    'kar.help': 'F = pantalla completa · T = mostrar/ocultar título · + / − = letra antes / después', 'kar.offset': 'Desfase de la letra: {s} s',
+    'kar.source': 'Letras: LRCLIB', 'kar.popupBlocked': 'Se bloqueó la ventana de karaoke. Permite las ventanas emergentes para esta página e inténtalo de nuevo.',
     'ov.heading': 'Todos los cartones', 'ov.sort': 'Más cerca del bingo primero',
     'ov.help': 'Vista en directo de todos los cartones para el patrón ganador elegido arriba. Verde = ha sonado, borde amarillo = falta para el bingo más cercano. Pasa el ratón por una casilla para ver la canción; haz clic en un cartón para comprobarlo.',
     'ov.bingo': '¡BINGO!', 'ov.toGo': 'faltan {n}', 'ov.summary': '{win} bingo · {one} a falta de 1 · {two} a falta de 2',
@@ -373,6 +397,7 @@ function applyI18n(root = document) {
   root.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
   root.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  root.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); });
 }
 function setLang(l) {
   LANG = I18N[l] ? l : 'en';

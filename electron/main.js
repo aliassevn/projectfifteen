@@ -39,8 +39,15 @@ function createWindow() {
     backgroundColor: '#121212', title: 'Music Bingo Host', autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true },
   });
-  // Links with target="_blank" (Spotify dashboard, Wikipedia) open in the normal browser.
+  // The karaoke screen opens as a second app window (drag it to a projector or TV);
+  // other links (Spotify dashboard, Wikipedia) open in the normal browser.
   win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith(`http://${HOST}:${PORT}/`)) {
+      return { action: 'allow', overrideBrowserWindowOptions: {
+        width: 1100, height: 700, backgroundColor: '#000000', autoHideMenuBar: true, title: 'Karaoke',
+        webPreferences: { contextIsolation: true, sandbox: true },
+      } };
+    }
     if (/^https?:/.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });

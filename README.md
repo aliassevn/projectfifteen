@@ -7,6 +7,8 @@ Host a music bingo night with **your own Spotify playlist**, all from one screen
 - 🃏 **Generate numbered bingo cards** (3×3, 4×4 or 5×5) and print them or save them as PDF
 - ✅ **Check a "Bingo!" instantly**: type the card number and see right away whether it is valid
 - 👀 **See who is close**: a live overview of all cards shows which ones need just 1 or 2 more songs
+- ⏩ **Seek bar**: drag to any point in the song, or jump 10 seconds back/forward
+- 🎤 **Karaoke screen**: synced lyrics in a second window for a TV or projector, so everyone can sing along
 - 📖 **Background info** on every song (album, year, genres, Wikipedia summary) to tell the room about
 - 🌍 Available in **English, Nederlands, Deutsch and Español**
 
@@ -73,7 +75,11 @@ Your Client ID, login and game data are stored only on your own computer.
    Click the squares the player crossed off to spot mistakes (red border = not played yet).
    Below the checker, **All cards** shows every card in miniature with its live status
    (BINGO, 1 to go, 2 to go …), sorted closest-to-bingo first, so you can see who is about to win.
-4. **New game** clears the played list but keeps your cards, so you can play several rounds with the same cards.
+4. **Karaoke** – click **🎤 Karaoke screen** to open a second window with the lyrics of the song that is playing,
+   highlighted line by line. Drag it to your TV or projector and press `F` for full screen.
+   `T` shows/hides the title, `+` / `−` shift the lyrics earlier/later if they run out of sync.
+   Lyrics come from [LRCLIB](https://lrclib.net); for songs it doesn't know, no lyrics are shown.
+5. **New game** clears the played list but keeps your cards, so you can play several rounds with the same cards.
 
 The played list can be exported as CSV, and everything survives a restart or a crash.
 

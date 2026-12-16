@@ -192,6 +192,7 @@ async function playTrack(tr, record) {
   }
   startTimer();
   renderHost();
+  pollSoon();
 }
 let busy = false;
 async function nextTrack() {
@@ -206,8 +207,8 @@ async function nextTrack() {
   } catch (e) { msg('hostMsg', e.message, 'err'); }
   finally { busy = false; }
 }
-async function pause() { stopTimer(); try { await api('/me/player/pause' + deviceQS(), { method: 'PUT' }); } catch (e) { msg('hostMsg', e.message, 'err'); } }
-async function resume() { try { await api('/me/player/play' + deviceQS(), { method: 'PUT' }); } catch (e) { msg('hostMsg', e.message, 'err'); } }
+async function pause() { stopTimer(); try { await api('/me/player/pause' + deviceQS(), { method: 'PUT' }); pollSoon(); } catch (e) { msg('hostMsg', e.message, 'err'); } }
+async function resume() { try { await api('/me/player/play' + deviceQS(), { method: 'PUT' }); pollSoon(); } catch (e) { msg('hostMsg', e.message, 'err'); } }
 async function replay() { if (state.current) try { await playTrack(state.current, false); } catch (e) { msg('hostMsg', e.message, 'err'); } }
 
 function startTimer() {
@@ -225,6 +226,57 @@ function startTimer() {
   }, 250);
 }
 function stopTimer(keepBar) { clearInterval(state.timer); state.timer = null; if (!keepBar) $('timerFill').style.width = '0'; }
+
+/* ---------------- Playback position, seek bar and karaoke sync ---------------- */
+const player = { item: null, progress: 0, duration: 0, playing: false, ts: 0 };
+let seekDragging = false, pollTimer = null;
+const channel = 'BroadcastChannel' in window ? new BroadcastChannel('music-bingo') : null;
+const fmtTime = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const playerPos = () => Math.min(player.duration, player.progress + (player.playing ? Date.now() - player.ts : 0));
+
+async function pollPlayer() {
+  clearTimeout(pollTimer);
+  if (state.auth) {
+    try {
+      const p = await api('/me/player');
+      const it = p?.item;
+      player.item = it ? { id: it.id, name: it.name, artists: (it.artists || []).map((a) => a.name).join(', '), album: it.album?.name || '', ms: it.duration_ms } : null;
+      player.duration = it?.duration_ms || 0;
+      player.progress = p?.progress_ms || 0;
+      player.playing = !!p?.is_playing;
+      player.ts = Date.now();
+      broadcast();
+    } catch { /* not fatal: try again on the next tick */ }
+  }
+  pollTimer = setTimeout(pollPlayer, document.hidden ? 5000 : 1500);
+}
+function pollSoon() { clearTimeout(pollTimer); pollTimer = setTimeout(pollPlayer, 400); }
+function broadcast() {
+  channel?.postMessage({ type: 'state', track: player.item, progress: player.progress, playing: player.playing, ts: player.ts,
+    showTitle: !state.settings.hideTitle, lang: LANG });
+}
+function tickSeek() {
+  const bar = $('seekBar');
+  bar.disabled = !player.duration;
+  bar.max = player.duration || 0;
+  if (!seekDragging) bar.value = playerPos();
+  $('posCur').textContent = fmtTime(seekDragging ? +bar.value : playerPos());
+  $('posDur').textContent = fmtTime(player.duration);
+}
+async function seekTo(ms) {
+  ms = Math.max(0, Math.min(player.duration - 1000, Math.round(ms)));
+  const qs = new URLSearchParams({ position_ms: ms });
+  if (state.settings.device) qs.set('device_id', state.settings.device);
+  try {
+    await api('/me/player/seek?' + qs, { method: 'PUT' });
+    player.progress = ms; player.ts = Date.now(); broadcast(); tickSeek(); pollSoon();
+  } catch (e) { msg('hostMsg', e.message, 'err'); }
+}
+function openKaraoke() {
+  const w = window.open('karaoke.html', 'music-bingo-karaoke', 'width=1100,height=700');
+  if (!w) msg('hostMsg', t('kar.popupBlocked'), 'err');
+  setTimeout(broadcast, 800);
+}
 
 /* ---------------- Cards ---------------- */
 function shuffle(arr) {
@@ -508,6 +560,13 @@ function bind() {
   $('btnPause').onclick = pause;
   $('btnResume').onclick = resume;
   $('btnReplay').onclick = replay;
+  $('btnBack10').onclick = () => seekTo(playerPos() - 10000);
+  $('btnFwd10').onclick = () => seekTo(playerPos() + 10000);
+  $('btnKaraoke').onclick = openKaraoke;
+  $('seekBar').oninput = () => { seekDragging = true; tickSeek(); };
+  $('seekBar').onchange = (e) => { seekDragging = false; seekTo(+e.target.value); };
+  channel?.addEventListener('message', (e) => { if (e.data?.type === 'hello') broadcast(); });
+  setInterval(tickSeek, 250);
   $('btnDevices').onclick = refreshDevices;
   $('deviceSelect').onchange = (e) => { state.settings.device = e.target.value; save('settings', state.settings); };
   const s = state.settings;
@@ -576,4 +635,5 @@ function bind() {
   renderAll();
   if (!state.auth || !state.playlist) document.querySelector('.tab[data-tab="setup"]').click();
   else refreshDevices();
+  pollPlayer();
 })();

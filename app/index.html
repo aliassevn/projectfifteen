@@ -36,12 +36,20 @@
             <div class="now-artist" id="nowArtist"></div>
           </div>
         </div>
+        <div class="seek">
+          <span id="posCur">0:00</span>
+          <input type="range" id="seekBar" min="0" max="0" value="0" step="1000" disabled data-i18n-title="host.seek">
+          <span id="posDur">0:00</span>
+        </div>
         <div class="timerbar"><div id="timerFill"></div></div>
         <div class="controls">
           <button id="btnNext" class="big primary" data-i18n="host.next"></button>
           <button id="btnPause" data-i18n="host.pause"></button>
           <button id="btnResume" data-i18n="host.resume"></button>
           <button id="btnReplay" data-i18n="host.replay"></button>
+          <button id="btnBack10" class="small" data-i18n-title="host.back10">⏪ 10s</button>
+          <button id="btnFwd10" class="small" data-i18n-title="host.fwd10">10s ⏩</button>
+          <button id="btnKaraoke" data-i18n="host.karaoke"></button>
         </div>
         <div class="row wrap gap">
           <label><span data-i18n="host.device"></span>

@@ -61,6 +61,9 @@ button.big { font-size: 18px; padding: 12px 26px; }
 .now-artist { color: var(--muted); font-size: 16px; }
 .hidden-title .now-title, .hidden-title .now-artist { filter: blur(10px); }
 .hidden-title .now-art { filter: blur(14px); }
+.seek { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.seek input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+.seek input[type=range]:disabled { cursor: default; opacity: .4; }
 .timerbar { height: 4px; background: var(--panel2); border-radius: 2px; margin: 10px 0 14px; overflow: hidden; }
 #timerFill { height: 100%; width: 0; background: var(--accent); transition: width .25s linear; }
 .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }

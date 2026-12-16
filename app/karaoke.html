@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karaoke – Music Bingo Host</title>
+<style>
+  :root { --accent: #1db954; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; cursor: default; }
+  body { display: flex; flex-direction: column; }
+  header { padding: 3vh 5vw 0; text-align: center; min-height: 12vh; }
+  #title { font-size: clamp(22px, 3.6vw, 48px); font-weight: 800; }
+  #artist { font-size: clamp(16px, 2.2vw, 30px); color: #9a9a9a; margin-top: .3em; }
+  #stage { position: relative; flex: 1; overflow: hidden;
+    mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+    -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+  #lines { position: absolute; left: 0; right: 0; top: 50%; transition: transform .45s ease; padding: 0 6vw; text-align: center; }
+  .line { font-size: clamp(26px, 4.4vw, 64px); font-weight: 800; line-height: 1.25; padding: .28em 0; color: #5a5a5a;
+    transition: color .3s, transform .3s; }
+  .line.past { color: #3a3a3a; }
+  .line.current { transform: scale(1.06); color: #fff;
+    background: linear-gradient(90deg, var(--accent) var(--fill, 0%), #fff var(--fill, 0%));
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .line.gap { font-size: clamp(20px, 3vw, 40px); }
+  #plain { position: absolute; left: 0; right: 0; top: 0; padding: 30vh 8vw; text-align: center; white-space: pre-line;
+    font-size: clamp(22px, 3.4vw, 48px); font-weight: 700; line-height: 1.45; color: #ddd; transition: transform .8s linear; }
+  #status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+    padding: 0 8vw; font-size: clamp(22px, 3.2vw, 44px); color: #8a8a8a; }
+  footer { display: flex; justify-content: space-between; padding: 1.2vh 2vw; font-size: 13px; color: #555; }
+  #toast { position: fixed; left: 50%; bottom: 6vh; transform: translateX(-50%); background: #222; color: #fff;
+    padding: 8px 16px; border-radius: 999px; font-size: 15px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <header><div id="title"></div><div id="artist"></div></header>
+  <div id="stage">
+    <div id="lines"></div>
+    <div id="plain" class="hidden"></div>
+    <div id="status"></div>
+  </div>
+  <footer><span id="help"></span><span id="source"></span></footer>
+  <div id="toast"></div>
+  <script src="i18n.js"></script>
+  <script src="karaoke.js"></script>
+</body>
+</html>
