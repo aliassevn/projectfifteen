@@ -147,12 +147,17 @@ Spotify limits each developer app in development mode to a small number of users
 With your own Client ID you are never affected by other people using this app.
 It's free and only takes a few minutes.
 
-### macOS says the app cannot be opened or is damaged
-The app isn't notarized by Apple. After dragging it to *Applications*:
-- **Right-click** the app → **Open** → **Open**, or
-- go to **System Settings → Privacy & Security** and click **Open Anyway**.
+### macOS says "Apple could not verify…" / the app cannot be opened
+The app isn't notarized by Apple (that needs a paid Apple developer account). This is a one-time step
+after installing or updating:
+1. In the warning, click **Done** (not *Move to Trash*).
+2. Open **System Settings → Privacy & Security** and scroll down to *Security*.
+3. Next to *"Music Bingo Host" was blocked…*, click **Open Anyway**, confirm with your password or Touch ID,
+   and click **Open Anyway** once more.
 
-If macOS says the app is *damaged*, run this once in Terminal:
+On older macOS versions, **right-click** the app → **Open** → **Open** also works.
+
+If macOS says the app is *damaged*, or you prefer Terminal, run this once:
 ```sh
 xattr -cr "/Applications/Music Bingo Host.app"
 ```
